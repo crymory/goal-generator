@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goal Dot Wallpaper Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0e0e0e; color: white; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        input, select { background-color: #111114 !important; border: 1px solid rgba(255,255,255,0.1) !important; }
+        canvas { max-width: 100%; height: auto; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-md mx-auto space-y-8">
+        <header class="text-left">
+            <h1 class="text-3xl font-bold">Установка целей</h1>
+            <p class="text-[#888] text-sm mt-2">Настройте параметры, чтобы создать динамические обои для iPhone.</p>
+        </header>
+
+        <div class="space-y-4 bg-[#111114] p-6 rounded-xl border border-white/5">
+            <div>
+                <label class="block text-xs text-[#888] uppercase mb-1">Цель</label>
+                <input type="text" id="goalInput" class="w-full p-3 rounded-md text-white" value="Без сахара" placeholder="Напр: Марафон">
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs text-[#888] uppercase mb-1">Дата старта</label>
+                    <input type="date" id="startInput" class="w-full p-3 rounded-md text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-[#888] uppercase mb-1">Дедлайн</label>
+                    <input type="date" id="endInput" class="w-full p-3 rounded-md text-white">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs text-[#888] uppercase mb-1">Модель iPhone</label>
+                <select id="modelSelect" class="w-full p-3 rounded-md text-white">
+                    <option value="1170x2532">iPhone 13 / 14 / 15</option>
+                    <option value="1290x2796">iPhone 14 / 15 Pro Max</option>
+                    <option value="1080x2340">iPhone 13 mini</option>
+                </select>
+            </div>
+
+            <button onclick="updatePreview()" class="w-full bg-white text-black font-bold py-3 rounded-md hover:bg-gray-200 transition">
+                Обновить превью
+            </button>
+        </div>
+
+        <div class="space-y-4">
+            <h3 class="text-lg font-semibold">Превью</h3>
+            <canvas id="wallpaperCanvas" class="mx-auto bg-black"></canvas>
+            <button onclick="downloadImg()" class="w-full text-sm text-[#888] underline">Скачать вручную</button>
+        </div>
+
+        <div class="bg-[#111114] border border-white/10 p-4 rounded-lg">
+            <p class="text-xs text-[#888] mb-2 uppercase">Ссылка для "Получить содержимое URL":</p>
+            <div class="flex gap-2">
+                <input type="text" id="shareUrl" readonly class="flex-1 bg-black p-2 text-xs font-mono text-white/50 truncate">
+                <button onclick="copyUrl()" class="bg-white/10 px-3 py-1 rounded text-xs">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Установка дат по умолчанию
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('startInput').value = today;
+        const nextMonth = new Date();
+        nextMonth.setMonth(nextMonth.getMonth() + 2);
+        document.getElementById('endInput').value = nextMonth.toISOString().split('T')[0];
+
+        function drawWallpaper() {
+            const canvas = document.getElementById('wallpaperCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Получаем параметры из URL или из полей
+            const params = new URLSearchParams(window.location.search);
+            const goal = params.get('goal') || document.getElementById('goalInput').value;
+            const start = new Date(params.get('start_date') || document.getElementById('startInput').value);
+            const end = new Date(params.get('goal_date') || document.getElementById('endInput').value);
+            const [width, height] = (params.get('res') || document.getElementById('modelSelect').value).split('x').map(Number);
+
+            canvas.width = width;
+            canvas.height = height;
+
+            // Расчеты
+            const now = new Date();
+            const totalDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+            const passedDays = Math.max(0, Math.ceil((now - start) / (1000 * 60 * 60 * 24)));
+            const daysLeft = totalDays - passedDays;
+            const percent = Math.min(100, Math.round((passedDays / totalDays) * 100));
+
+            // Рисование фона
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, width, height);
+
+            // Настройка сетки точек
+            const cols = 10;
+            const spacing = width * 0.065;
+            const radius = width * 0.015;
+            const startX = (width - (cols - 1) * spacing) / 2;
+            const startY = height * 0.28; // Место под часами
+
+            for (let i = 0; i < totalDays; i++) {
+                const x = startX + (i % cols) * spacing;
+                const y = startY + Math.floor(i / cols) * spacing;
+
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                
+                if (i < passedDays) {
+                    ctx.fillStyle = '#EAB308'; // Золотой для пройденных
+                } else {
+                    ctx.fillStyle = '#262626'; // Темно-серый для будущих
+                }
+                ctx.fill();
+            }
+
+            // Текст внизу
+            ctx.fillStyle = '#EAB308';
+            ctx.font = `bold ${width * 0.035}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(`${daysLeft} DAYS LEFT • ${percent}%`, width / 2, height - (height * 0.08));
+            
+            // Обновляем ссылку для копирования
+            const shareUrl = `${window.location.origin}${window.location.pathname}?goal=${encodeURIComponent(goal)}&start_date=${start.toISOString().split('T')[0]}&goal_date=${end.toISOString().split('T')[0]}&res=${width}x${height}`;
+            document.getElementById('shareUrl').value = shareUrl;
+        }
+
+        function updatePreview() {
+            drawWallpaper();
+        }
+
+        function copyUrl() {
+            const copyText = document.getElementById("shareUrl");
+            copyText.select();
+            navigator.clipboard.writeText(copyText.value);
+            alert("Ссылка скопирована для Shortcuts!");
+        }
+
+        function downloadImg() {
+            const link = document.createElement('a');
+            link.download = 'goal-wallpaper.png';
+            link.href = document.getElementById('wallpaperCanvas').toDataURL();
+            link.click();
+        }
+
+        // Запуск при загрузке
+        window.onload = drawWallpaper;
+    </script>
+</body>
+</html>
