@@ -1,155 +1,292 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="h-full bg-black">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Goal Dot Wallpaper Generator</title>
+    <title>Goal Dots Wallpaper Generator</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { background-color: #0e0e0e; color: white; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        input, select { background-color: #111114 !important; border: 1px solid rgba(255,255,255,0.1) !important; }
-        canvas { max-width: 100%; height: auto; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        /* Переопределяем стили для инпутов, чтобы они выглядели в стиле iOS */
+        input, select { 
+            background-color: #1C1C1E !important; 
+            border: 1px solid #3A3A3C !important; 
+            color: white !important;
+        }
+        /* Скрываем стандартный вид цветового инпута */
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none !important;
+            padding: 0;
+            background: none !important;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0; 
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 8px;
+        }
     </style>
 </head>
-<body class="p-4 md:p-8">
-    <div class="max-w-md mx-auto space-y-8">
-        <header class="text-left">
-            <h1 class="text-3xl font-bold">Установка целей</h1>
-            <p class="text-[#888] text-sm mt-2">Настройте параметры, чтобы создать динамические обои для iPhone.</p>
-        </header>
+<body class="h-full text-white font-sans -apple-system BlinkMacSystemFont 'Segoe UI' Roboto Helvetica Arial sans-serif">
+    
+    <div class="min-h-full p-6 md:p-12 lg:flex lg:gap-12 max-w-7xl mx-auto">
+        <div class="lg:w-1/2 space-y-8">
+            <header>
+                <h1 class="text-4xl font-extrabold tracking-tight">Генератор Целей</h1>
+                <p class="text-[#888888] mt-2 text-lg">Создайте живые обои для экрана блокировки iPhone, которые отслеживают ваш прогресс.</p>
+            </header>
 
-        <div class="space-y-4 bg-[#111114] p-6 rounded-xl border border-white/5">
-            <div>
-                <label class="block text-xs text-[#888] uppercase mb-1">Цель</label>
-                <input type="text" id="goalInput" class="w-full p-3 rounded-md text-white" value="Без сахара" placeholder="Напр: Марафон">
-            </div>
-            
-            <div class="grid grid-cols-2 gap-4">
+            <div class="bg-[#111114] p-6 rounded-2xl border border-[#3A3A3C] space-y-5">
+                <h2 class="text-xl font-bold mb-4">1. Настройка параметров</h2>
+                
                 <div>
-                    <label class="block text-xs text-[#888] uppercase mb-1">Дата старта</label>
-                    <input type="date" id="startInput" class="w-full p-3 rounded-md text-white">
+                    <label class="block text-xs text-[#888] uppercase font-semibold mb-2">Название цели</label>
+                    <input type="text" id="goalInput" class="w-full p-4 rounded-xl text-lg" value="No sugar" placeholder="Напр: Марафон">
                 </div>
+
                 <div>
-                    <label class="block text-xs text-[#888] uppercase mb-1">Дедлайн</label>
-                    <input type="date" id="endInput" class="w-full p-3 rounded-md text-white">
+                     <label class="block text-xs text-[#888] uppercase font-semibold mb-2">Акцентный цвет</label>
+                     <div class="flex items-center bg-[#1C1C1E] border border-[#3A3A3C] rounded-xl p-2">
+                        <input type="color" id="colorInput" value="#FF6B4A" class="w-10 h-10 rounded-lg cursor-pointer mr-3">
+                        <span class="text-[#888888] text-sm">Выберите цвет активных точек</span>
+                     </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-[#888] uppercase font-semibold mb-2">Старт</label>
+                        <input type="date" id="startInput" class="w-full p-4 rounded-xl text-center">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-[#888] uppercase font-semibold mb-2">Финиш</label>
+                        <input type="date" id="endInput" class="w-full p-4 rounded-xl text-center">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-[#888] uppercase font-semibold mb-2">Модель iPhone</label>
+                    <select id="modelSelect" class="w-full p-4 rounded-xl text-lg appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23888888%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[right_1rem_center]">
+                        <option value="1170x2532">iPhone 13 / 14 / 15 / Pro</option>
+                        <option value="1290x2796">iPhone Pro Max / Plus</option>
+                        <option value="1125x2436">iPhone X / XS / 11 Pro</option>
+                        <option value="1080x2340">iPhone mini</option>
+                    </select>
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs text-[#888] uppercase mb-1">Модель iPhone</label>
-                <select id="modelSelect" class="w-full p-3 rounded-md text-white">
-                    <option value="1170x2532">iPhone 13 / 14 / 15</option>
-                    <option value="1290x2796">iPhone 14 / 15 Pro Max</option>
-                    <option value="1080x2340">iPhone 13 mini</option>
-                </select>
-            </div>
+             <div class="bg-[#111114] p-6 rounded-2xl border border-[#3A3A3C] space-y-5">
+                <h2 class="text-xl font-bold mb-4">2. Настройка iPhone (Команды)</h2>
+                <ol class="list-decimal list-inside space-y-3 text-[#CCCCCC]">
+                    <li>Откройте приложение <b>«Команды»</b> (Shortcuts).</li>
+                    <li>Вкладка «Автоматизация» → «Новая автоматизация».</li>
+                    <li>Выберите <b>«Время суток»</b> (например, 07:00), «Ежедневно», <b>«Немедленный запуск»</b>.</li>
+                    <li>Добавьте действие <b>«Получить содержимое URL»</b> и вставьте ссылку ниже.</li>
+                    <li>Добавьте действие <b>«Установить фото обоев»</b> (выберите Экран блокировки, <b>отключите</b> "Показать превью").</li>
+                </ol>
 
-            <button onclick="updatePreview()" class="w-full bg-white text-black font-bold py-3 rounded-md hover:bg-gray-200 transition">
-                Обновить превью
-            </button>
+                <div class="mt-4">
+                    <label class="block text-xs text-[#888] uppercase font-semibold mb-2">Ваша уникальная ссылка для автоматизации:</label>
+                    <div class="flex gap-2 relative">
+                        <input type="text" id="shareUrl" readonly class="flex-1 bg-[#0A0A0D] p-4 rounded-xl text-xs font-mono text-[#FF6B4A] border border-[#FF6B4A]/30 truncate" onclick="this.select();">
+                        <button onclick="copyUrl()" class="absolute right-2 top-2 bottom-2 bg-[#FF6B4A] text-black font-bold px-4 rounded-lg hover:bg-white transition flex items-center justify-center">
+                            Копировать
+                        </button>
+                    </div>
+                     <p class="text-[#888888] text-xs mt-2">Эту ссылку нужно вставить в действие "Получить содержимое URL".</p>
+                </div>
+            </div>
         </div>
 
-        <div class="space-y-4">
-            <h3 class="text-lg font-semibold">Превью</h3>
-            <canvas id="wallpaperCanvas" class="mx-auto bg-black"></canvas>
-            <button onclick="downloadImg()" class="w-full text-sm text-[#888] underline">Скачать вручную</button>
-        </div>
-
-        <div class="bg-[#111114] border border-white/10 p-4 rounded-lg">
-            <p class="text-xs text-[#888] mb-2 uppercase">Ссылка для "Получить содержимое URL":</p>
-            <div class="flex gap-2">
-                <input type="text" id="shareUrl" readonly class="flex-1 bg-black p-2 text-xs font-mono text-white/50 truncate">
-                <button onclick="copyUrl()" class="bg-white/10 px-3 py-1 rounded text-xs">Copy</button>
+        <div class="lg:w-1/2 mt-12 lg:mt-0 sticky top-6 self-start">
+             <h3 class="text-xl font-bold mb-4 lg:hidden">Превью</h3>
+            <div class="relative rounded-[2.5rem] overflow-hidden border-[6px] border-[#1C1C1E] shadow-2xl mx-auto max-w-[400px]">
+                <canvas id="wallpaperCanvas" class="w-full h-auto block bg-black"></canvas>
+                 <div class="absolute top-0 left-0 right-0 flex justify-between px-8 pt-4 text-white font-medium">
+                    <span>9:41</span>
+                    <div class="flex gap-2 items-center">
+                        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.73 0 1.33-.6 1.33-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+                    </div>
+                </div>
+                 <div class="absolute top-24 left-0 right-0 text-center text-white/80 text-8xl font-thin tracking-tighter" style="font-family: system-ui, -apple-system, sans-serif;">
+                    09:41
+                </div>
             </div>
+             <div class="text-center mt-4">
+                 <button onclick="downloadImg()" class="text-sm text-[#FF6B4A] hover:text-white underline transition">Скачать изображение вручную</button>
+             </div>
         </div>
     </div>
 
     <script>
+        // --- Настройка цветов ---
+        // Эти цвета точно соответствуют вашему скриншоту
+        const DEFAULT_ACTIVE_COLOR = '#FF6B4A'; 
+        const INACTIVE_COLOR = '#555555';
+
         // Установка дат по умолчанию
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('startInput').value = today;
         const nextMonth = new Date();
         nextMonth.setMonth(nextMonth.getMonth() + 2);
         document.getElementById('endInput').value = nextMonth.toISOString().split('T')[0];
+        
+        // Установка цвета по умолчанию в инпут
+        document.getElementById('colorInput').value = DEFAULT_ACTIVE_COLOR;
+
+        const canvas = document.getElementById('wallpaperCanvas');
+        const ctx = canvas.getContext('2d');
 
         function drawWallpaper() {
-            const canvas = document.getElementById('wallpaperCanvas');
-            const ctx = canvas.getContext('2d');
-            
-            // Получаем параметры из URL или из полей
+            // Получаем параметры из URL или из полей ввода
             const params = new URLSearchParams(window.location.search);
-            const goal = params.get('goal') || document.getElementById('goalInput').value;
-            const start = new Date(params.get('start_date') || document.getElementById('startInput').value);
-            const end = new Date(params.get('goal_date') || document.getElementById('endInput').value);
+            const goalText = params.get('goal') || document.getElementById('goalInput').value;
+            const startStr = params.get('start_date') || document.getElementById('startInput').value;
+            const endStr = params.get('goal_date') || document.getElementById('endInput').value;
             const [width, height] = (params.get('res') || document.getElementById('modelSelect').value).split('x').map(Number);
+            // Получаем цвет из URL ИЛИ из инпута
+            const activeColor = params.get('color') || document.getElementById('colorInput').value || DEFAULT_ACTIVE_COLOR;
 
+            const start = new Date(startStr);
+            const end = new Date(endStr);
             canvas.width = width;
             canvas.height = height;
 
-            // Расчеты
+            // Расчеты времени
             const now = new Date();
-            const totalDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
-            const passedDays = Math.max(0, Math.ceil((now - start) / (1000 * 60 * 60 * 24)));
-            const daysLeft = totalDays - passedDays;
-            const percent = Math.min(100, Math.round((passedDays / totalDays) * 100));
+            // Сбрасываем время в 00:00 для корректного сравнения дат
+            now.setHours(0,0,0,0); start.setHours(0,0,0,0); end.setHours(0,0,0,0);
 
-            // Рисование фона
+            const totalDays = Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
+            let passedDays = Math.ceil((now - start) / (1000 * 60 * 60 * 24));
+            passedDays = Math.max(0, Math.min(totalDays, passedDays)); // Дни не могут быть < 0 или > total
+            const daysLeft = totalDays - passedDays;
+            const percent = Math.round((passedDays / totalDays) * 100);
+
+            // 1. Рисуем фон (Черный как на скриншоте)
             ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, width, height);
 
-            // Настройка сетки точек
-            const cols = 10;
-            const spacing = width * 0.065;
-            const radius = width * 0.015;
-            const startX = (width - (cols - 1) * spacing) / 2;
-            const startY = height * 0.28; // Место под часами
+            // 2. Настройка сетки точек
+            const cols = 11; // На вашем скриншоте 11 точек в ряд
+            const spacing = width * 0.07; // Расстояние между точками
+            const radius = width * 0.018; // Размер точек
+            
+            // Вычисляем сколько рядов нужно
+            const rows = Math.ceil(totalDays / cols);
+            const gridWidth = (cols - 1) * spacing;
+            const gridHeight = (rows - 1) * spacing;
 
+            const startX = (width - gridWidth) / 2;
+            // Центрируем сетку по вертикали
+            const startY = (height - gridHeight) / 2; 
+
+            // 3. Рисуем точки
             for (let i = 0; i < totalDays; i++) {
-                const x = startX + (i % cols) * spacing;
-                const y = startY + Math.floor(i / cols) * spacing;
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+                const x = startX + col * spacing;
+                const y = startY + row * spacing;
 
                 ctx.beginPath();
                 ctx.arc(x, y, radius, 0, Math.PI * 2);
                 
+                // Логика цвета: если день прошел - активный цвет, иначе серый
                 if (i < passedDays) {
-                    ctx.fillStyle = '#EAB308'; // Золотой для пройденных
+                    ctx.fillStyle = activeColor; 
                 } else {
-                    ctx.fillStyle = '#262626'; // Темно-серый для будущих
+                    ctx.fillStyle = INACTIVE_COLOR;
                 }
                 ctx.fill();
             }
 
-            // Текст внизу
-            ctx.fillStyle = '#EAB308';
-            ctx.font = `bold ${width * 0.035}px Inter, sans-serif`;
+            // 4. Текст (Название цели и статистика)
             ctx.textAlign = 'center';
-            ctx.fillText(`${daysLeft} DAYS LEFT • ${percent}%`, width / 2, height - (height * 0.08));
+            ctx.textBaseline = 'middle';
+
+            // Название цели (над точками)
+            ctx.fillStyle = INACTIVE_COLOR; // Цвет текста как серые точки
+            ctx.font = `400 ${width * 0.045}px -apple-system, sans-serif`;
+            ctx.fillText(goalText, width / 2, startY - spacing * 1.5);
+
+            // Статистика (под точками)
+            const statsY = startY + gridHeight + spacing * 1.5;
+            ctx.font = `600 ${width * 0.04}px -apple-system, sans-serif`;
             
-            // Обновляем ссылку для копирования
-            const shareUrl = `${window.location.origin}${window.location.pathname}?goal=${encodeURIComponent(goal)}&start_date=${start.toISOString().split('T')[0]}&goal_date=${end.toISOString().split('T')[0]}&res=${width}x${height}`;
+            // Рисуем "59d left" активным цветом
+            const leftText = `${daysLeft}d left`;
+            const percentText = ` · ${percent}%`;
+            
+            // Вычисляем ширину текста чтобы раскрасить разные части
+            const leftMetrics = ctx.measureText(leftText);
+            const percentMetrics = ctx.measureText(percentText);
+            const totalTextWidth = leftMetrics.width + percentMetrics.width;
+            const textStartX = (width / 2) - (totalTextWidth / 2);
+            
+            ctx.textAlign = 'left';
+            ctx.fillStyle = activeColor;
+            ctx.fillText(leftText, textStartX, statsY);
+            
+            ctx.fillStyle = INACTIVE_COLOR;
+            ctx.fillText(percentText, textStartX + leftMetrics.width, statsY);
+            
+            // Обновляем ссылку для копирования (добавляем параметр цвета и direct)
+            // Параметр &direct=true важен для Команд
+            const shareUrl = `${window.location.origin}${window.location.pathname}?goal=${encodeURIComponent(goalText)}&start_date=${start.toISOString().split('T')[0]}&goal_date=${end.toISOString().split('T')[0]}&res=${width}x${height}&color=${encodeURIComponent(activeColor)}&direct=true`;
             document.getElementById('shareUrl').value = shareUrl;
+            
+            // Обновляем цвет кнопки копирования и бордера под выбранный цвет
+            document.getElementById('shareUrl').style.color = activeColor;
+            document.getElementById('shareUrl').style.borderColor = activeColor + '4D'; // 30% opacity
+            document.querySelector('button[onclick="copyUrl()"]').style.backgroundColor = activeColor;
         }
 
-        function updatePreview() {
-            drawWallpaper();
-        }
+        // --- Обработчики событий ---
+        // Обновляем превью при любом изменении в инпутах
+        document.querySelectorAll('input, select').forEach(el => {
+            el.addEventListener('input', drawWallpaper);
+            el.addEventListener('change', drawWallpaper);
+        });
 
         function copyUrl() {
             const copyText = document.getElementById("shareUrl");
             copyText.select();
-            navigator.clipboard.writeText(copyText.value);
-            alert("Ссылка скопирована для Shortcuts!");
+            copyText.setSelectionRange(0, 99999); // Для мобильных
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                 const btn = document.querySelector('button[onclick="copyUrl()"]');
+                 const originalText = btn.innerText;
+                 btn.innerText = "Скопировано!";
+                 setTimeout(() => btn.innerText = originalText, 2000);
+            });
         }
 
         function downloadImg() {
             const link = document.createElement('a');
             link.download = 'goal-wallpaper.png';
-            link.href = document.getElementById('wallpaperCanvas').toDataURL();
+            // Используем высокое качество JPG для меньшего веса, или PNG
+            link.href = canvas.toDataURL("image/png");
             link.click();
         }
 
-        // Запуск при загрузке
-        window.onload = drawWallpaper;
+        // --- ГЛАВНАЯ МАГИЯ ДЛЯ АВТОМАТИЗАЦИИ ---
+        // Проверяем, пришел ли запрос от iPhone Shortcuts (параметр direct=true)
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('direct') === 'true') {
+            // Рисуем Canvas один раз с параметрами из URL
+            drawWallpaper();
+            // Ждем долю секунды, чтобы canvas точно отрисовался
+            setTimeout(() => {
+                // Заменяем всю веб-страницу на чистый файл изображения
+                // Shortcuts увидит только картинку и заберет её.
+                window.location.href = canvas.toDataURL("image/png");
+            }, 100); 
+            // Скрываем интерфейс пока идет редирект
+            document.body.innerHTML = ""; 
+        } else {
+            // Обычный заход на сайт - рисуем интерфейс и превью
+            window.onload = drawWallpaper;
+        }
     </script>
 </body>
 </html>
