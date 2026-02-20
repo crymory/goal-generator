@@ -120,173 +120,119 @@
     </div>
 
     <script>
-        // --- Настройка цветов ---
-        // Эти цвета точно соответствуют вашему скриншоту
-        const DEFAULT_ACTIVE_COLOR = '#FF6B4A'; 
-        const INACTIVE_COLOR = '#555555';
+    const DEFAULT_ACTIVE_COLOR = '#FF6B4A'; 
+    const INACTIVE_COLOR = '#555555';
 
-        // Установка дат по умолчанию
+    function init() {
+        // Установка дат
         const today = new Date().toISOString().split('T')[0];
-        document.getElementById('startInput').value = today;
+        if (!document.getElementById('startInput').value) document.getElementById('startInput').value = today;
+        
         const nextMonth = new Date();
         nextMonth.setMonth(nextMonth.getMonth() + 2);
-        document.getElementById('endInput').value = nextMonth.toISOString().split('T')[0];
+        if (!document.getElementById('endInput').value) document.getElementById('endInput').value = nextMonth.toISOString().split('T')[0];
+
+        drawWallpaper();
         
-        // Установка цвета по умолчанию в инпут
-        document.getElementById('colorInput').value = DEFAULT_ACTIVE_COLOR;
-
-        const canvas = document.getElementById('wallpaperCanvas');
-        const ctx = canvas.getContext('2d');
-
-        function drawWallpaper() {
-            // Получаем параметры из URL или из полей ввода
-            const params = new URLSearchParams(window.location.search);
-            const goalText = params.get('goal') || document.getElementById('goalInput').value;
-            const startStr = params.get('start_date') || document.getElementById('startInput').value;
-            const endStr = params.get('goal_date') || document.getElementById('endInput').value;
-            const [width, height] = (params.get('res') || document.getElementById('modelSelect').value).split('x').map(Number);
-            // Получаем цвет из URL ИЛИ из инпута
-            const activeColor = params.get('color') || document.getElementById('colorInput').value || DEFAULT_ACTIVE_COLOR;
-
-            const start = new Date(startStr);
-            const end = new Date(endStr);
-            canvas.width = width;
-            canvas.height = height;
-
-            // Расчеты времени
-            const now = new Date();
-            // Сбрасываем время в 00:00 для корректного сравнения дат
-            now.setHours(0,0,0,0); start.setHours(0,0,0,0); end.setHours(0,0,0,0);
-
-            const totalDays = Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
-            let passedDays = Math.ceil((now - start) / (1000 * 60 * 60 * 24));
-            passedDays = Math.max(0, Math.min(totalDays, passedDays)); // Дни не могут быть < 0 или > total
-            const daysLeft = totalDays - passedDays;
-            const percent = Math.round((passedDays / totalDays) * 100);
-
-            // 1. Рисуем фон (Черный как на скриншоте)
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, width, height);
-
-            // 2. Настройка сетки точек
-            const cols = 11; // На вашем скриншоте 11 точек в ряд
-            const spacing = width * 0.07; // Расстояние между точками
-            const radius = width * 0.018; // Размер точек
-            
-            // Вычисляем сколько рядов нужно
-            const rows = Math.ceil(totalDays / cols);
-            const gridWidth = (cols - 1) * spacing;
-            const gridHeight = (rows - 1) * spacing;
-
-            const startX = (width - gridWidth) / 2;
-            // Центрируем сетку по вертикали
-            const startY = (height - gridHeight) / 2; 
-
-            // 3. Рисуем точки
-            for (let i = 0; i < totalDays; i++) {
-                const col = i % cols;
-                const row = Math.floor(i / cols);
-                const x = startX + col * spacing;
-                const y = startY + row * spacing;
-
-                ctx.beginPath();
-                ctx.arc(x, y, radius, 0, Math.PI * 2);
-                
-                // Логика цвета: если день прошел - активный цвет, иначе серый
-                if (i < passedDays) {
-                    ctx.fillStyle = activeColor; 
-                } else {
-                    ctx.fillStyle = INACTIVE_COLOR;
-                }
-                ctx.fill();
-            }
-
-            // 4. Текст (Название цели и статистика)
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            // Название цели (над точками)
-            ctx.fillStyle = INACTIVE_COLOR; // Цвет текста как серые точки
-            ctx.font = `400 ${width * 0.045}px -apple-system, sans-serif`;
-            ctx.fillText(goalText, width / 2, startY - spacing * 1.5);
-
-            // Статистика (под точками)
-            const statsY = startY + gridHeight + spacing * 1.5;
-            ctx.font = `600 ${width * 0.04}px -apple-system, sans-serif`;
-            
-            // Рисуем "59d left" активным цветом
-            const leftText = `${daysLeft}d left`;
-            const percentText = ` · ${percent}%`;
-            
-            // Вычисляем ширину текста чтобы раскрасить разные части
-            const leftMetrics = ctx.measureText(leftText);
-            const percentMetrics = ctx.measureText(percentText);
-            const totalTextWidth = leftMetrics.width + percentMetrics.width;
-            const textStartX = (width / 2) - (totalTextWidth / 2);
-            
-            ctx.textAlign = 'left';
-            ctx.fillStyle = activeColor;
-            ctx.fillText(leftText, textStartX, statsY);
-            
-            ctx.fillStyle = INACTIVE_COLOR;
-            ctx.fillText(percentText, textStartX + leftMetrics.width, statsY);
-            
-            // Обновляем ссылку для копирования (добавляем параметр цвета и direct)
-            // Параметр &direct=true важен для Команд
-            const shareUrl = `${window.location.origin}${window.location.pathname}?goal=${encodeURIComponent(goalText)}&start_date=${start.toISOString().split('T')[0]}&goal_date=${end.toISOString().split('T')[0]}&res=${width}x${height}&color=${encodeURIComponent(activeColor)}&direct=true`;
-            document.getElementById('shareUrl').value = shareUrl;
-            
-            // Обновляем цвет кнопки копирования и бордера под выбранный цвет
-            document.getElementById('shareUrl').style.color = activeColor;
-            document.getElementById('shareUrl').style.borderColor = activeColor + '4D'; // 30% opacity
-            document.querySelector('button[onclick="copyUrl()"]').style.backgroundColor = activeColor;
-        }
-
-        // --- Обработчики событий ---
-        // Обновляем превью при любом изменении в инпутах
+        // Слушаем изменения
         document.querySelectorAll('input, select').forEach(el => {
             el.addEventListener('input', drawWallpaper);
-            el.addEventListener('change', drawWallpaper);
         });
+    }
 
-        function copyUrl() {
-            const copyText = document.getElementById("shareUrl");
-            copyText.select();
-            copyText.setSelectionRange(0, 99999); // Для мобильных
-            navigator.clipboard.writeText(copyText.value).then(() => {
-                 const btn = document.querySelector('button[onclick="copyUrl()"]');
-                 const originalText = btn.innerText;
-                 btn.innerText = "Скопировано!";
-                 setTimeout(() => btn.innerText = originalText, 2000);
-            });
-        }
-
-        function downloadImg() {
-            const link = document.createElement('a');
-            link.download = 'goal-wallpaper.png';
-            // Используем высокое качество JPG для меньшего веса, или PNG
-            link.href = canvas.toDataURL("image/png");
-            link.click();
-        }
-
-        // --- ГЛАВНАЯ МАГИЯ ДЛЯ АВТОМАТИЗАЦИИ ---
-        // Проверяем, пришел ли запрос от iPhone Shortcuts (параметр direct=true)
+    function drawWallpaper() {
+        const canvas = document.getElementById('wallpaperCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
         const params = new URLSearchParams(window.location.search);
-        if (params.get('direct') === 'true') {
-            // Рисуем Canvas один раз с параметрами из URL
-            drawWallpaper();
-            // Ждем долю секунды, чтобы canvas точно отрисовался
-            setTimeout(() => {
-                // Заменяем всю веб-страницу на чистый файл изображения
-                // Shortcuts увидит только картинку и заберет её.
-                window.location.href = canvas.toDataURL("image/png");
-            }, 100); 
-            // Скрываем интерфейс пока идет редирект
-            document.body.innerHTML = ""; 
-        } else {
-            // Обычный заход на сайт - рисуем интерфейс и превью
-            window.onload = drawWallpaper;
+        
+        // Приоритет: данные из URL (для Shortcuts) -> данные из полей (для пользователя)
+        const goalText = params.get('goal') || document.getElementById('goalInput').value || "Goal";
+        const startStr = params.get('start_date') || document.getElementById('startInput').value;
+        const endStr = params.get('goal_date') || document.getElementById('endInput').value;
+        const activeColor = params.get('color') || document.getElementById('colorInput').value || DEFAULT_ACTIVE_COLOR;
+        const res = params.get('res') || document.getElementById('modelSelect').value || "1170x2532";
+        const [width, height] = res.split('x').map(Number);
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const start = new Date(startStr);
+        const end = new Date(endStr);
+        const now = new Date();
+        now.setHours(0,0,0,0); start.setHours(0,0,0,0); end.setHours(0,0,0,0);
+
+        const totalDays = Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
+        let passedDays = Math.ceil((now - start) / (1000 * 60 * 60 * 24));
+        passedDays = Math.max(0, Math.min(totalDays, passedDays));
+        const daysLeft = totalDays - passedDays;
+        const percent = Math.round((passedDays / totalDays) * 100);
+
+        // Рисование
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, width, height);
+
+        const cols = 11;
+        const spacing = width * 0.07;
+        const radius = width * 0.018;
+        const rows = Math.ceil(totalDays / cols);
+        const gridHeight = (rows - 1) * spacing;
+        const startX = (width - (cols - 1) * spacing) / 2;
+        const startY = (height - gridHeight) / 2;
+
+        for (let i = 0; i < totalDays; i++) {
+            ctx.beginPath();
+            ctx.arc(startX + (i % cols) * spacing, startY + Math.floor(i / cols) * spacing, radius, 0, Math.PI * 2);
+            ctx.fillStyle = (i < passedDays) ? activeColor : INACTIVE_COLOR;
+            ctx.fill();
         }
-    </script>
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = INACTIVE_COLOR;
+        ctx.font = `400 ${width * 0.045}px -apple-system, sans-serif`;
+        ctx.fillText(goalText, width / 2, startY - spacing * 1.5);
+
+        const statsY = startY + gridHeight + spacing * 1.5;
+        const leftText = `${daysLeft}d left`;
+        const pText = ` · ${percent}%`;
+        ctx.font = `600 ${width * 0.04}px -apple-system, sans-serif`;
+        const tw = ctx.measureText(leftText).width + ctx.measureText(pText).width;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = activeColor;
+        ctx.fillText(leftText, (width - tw) / 2, statsY);
+        ctx.fillStyle = INACTIVE_COLOR;
+        ctx.fillText(pText, ((width - tw) / 2) + ctx.measureText(leftText).width, statsY);
+
+        // Ссылка
+        const finalUrl = `${window.location.origin}${window.location.pathname}?goal=${encodeURIComponent(goalText)}&start_date=${startStr}&goal_date=${endStr}&res=${res}&color=${encodeURIComponent(activeColor)}&direct=true`;
+        document.getElementById('shareUrl').value = finalUrl;
+        document.getElementById('shareUrl').style.color = activeColor;
+
+        // Режим для iPhone
+        if (params.get('direct') === 'true') {
+            document.body.style.display = 'none'; // Скрываем интерфейс, но не удаляем его
+            setTimeout(() => {
+                window.location.href = canvas.toDataURL("image/png");
+            }, 50);
+        }
+    }
+
+    window.onload = init;
+
+    function copyUrl() {
+        const copyText = document.getElementById("shareUrl");
+        copyText.select();
+        navigator.clipboard.writeText(copyText.value);
+        alert("Скопировано!");
+    }
+    
+    function downloadImg() {
+        const link = document.createElement('a');
+        link.download = 'goal.png';
+        link.href = document.getElementById('wallpaperCanvas').toDataURL();
+        link.click();
+    }
+</script>
 </body>
 </html>
